@@ -558,6 +558,17 @@ void port_video_init(void) {
         if (access(db, R_OK) == 0)
             SDL_SetHint(SDL_HINT_GAMECONTROLLERCONFIG_FILE, db);
     }
+#ifndef _WIN32
+    /* Started by Steam on a Wayland desktop: an X11 window (XWayland) unless SDL_VIDEODRIVER says otherwise. Steam
+     * only sees X11 windows, so with a native Wayland one focused it thinks the desktop is, gives the player's pad its
+     * desktop layout (mouse and keys) and Steam Input's virtual pad, the one SDL reads, goes silent: no pad input at
+     * all with a Steam Controller, or any pad with Steam Input on. Wayland stays the fallback (no XWayland). */
+    if (getenv("SteamGameId") && getenv("DISPLAY") && *getenv("DISPLAY") && getenv("WAYLAND_DISPLAY") &&
+        !getenv("SDL_VIDEODRIVER") && !getenv("SDL_VIDEO_DRIVER")) {
+        SDL_SetHint(SDL_HINT_VIDEO_DRIVER, "x11,wayland");
+        port_log("video: started by Steam on Wayland: XWayland, for Steam Input\n");
+    }
+#endif
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD))
         port_fatal("No display to open a window on (%s). Start TWINE from a desktop session.\n", SDL_GetError());
     display = chosen_display();

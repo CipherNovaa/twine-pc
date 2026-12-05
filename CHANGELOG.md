@@ -2,6 +2,11 @@
 
 All notable changes to the PC port are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.4] - 2026-12-05
+
+### Fixed
+- Linux: no gamepad input when the game was started from Steam (as a non-Steam game) on a Wayland desktop, with a Steam Controller or any pad using Steam Input. Steam can't see a native Wayland window, so once the game had focus it switched the pad to its desktop layout (mouse and keys), and the virtual pad the game reads went silent. Started from Steam, the game now opens an X11 window (XWayland) when there is one; set `SDL_VIDEODRIVER` to choose for yourself.
+
 ## [0.1.3] - 2026-10-31
 
 ### Added
